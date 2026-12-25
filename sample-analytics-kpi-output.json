@@ -1,0 +1,123 @@
+{
+  "module": "Analytics / KPI Agent v1.0.0",
+  "generatedAt": "2026-12-24T16:45:00.000Z",
+  "sponsor": "CREIGNIFICENT LLC",
+  "draftStatus": "DRAFT / DECISION SUPPORT — human review required; never auto-acts",
+  "currency": "USD",
+  "periodLabel": "2026-12-24 Daily",
+  "sourcesLoaded": {
+    "orders": "loaded",
+    "support": "loaded",
+    "refund": "loaded",
+    "pricing": "loaded",
+    "inventory": "loaded"
+  },
+  "kpis": {
+    "grossRevenue": 233.46,
+    "recommendedRefunds": 74.38,
+    "restockingFeesRecovered": 6.6,
+    "netRevenue": 159.08,
+    "refundRateRevenuePct": 31.9,
+    "refundRateOrdersPct": 66.7,
+    "cogsPct": 28.9,
+    "estimatedCogs": 67.47,
+    "estimatedGrossProfit": 165.99,
+    "netProfitAfterRefunds": 91.61,
+    "netMarginAfterRefundsPct": 57.6,
+    "orders": 3,
+    "units": 12,
+    "avgOrderValue": 77.82,
+    "effectiveDiscountRatePct": 6.8,
+    "tickets": 3,
+    "resolutionRatePct": 33.3,
+    "overdueTickets": 1,
+    "overdueRatePct": 33.3,
+    "slaCompliancePct": 66.7,
+    "escalationRatePct": 66.7,
+    "avgFirstResponseHours": 1.75,
+    "refundCases": 2,
+    "pendingApprovals": 2,
+    "highRiskReputationCount": 1,
+    "avgReputationRisk": 52.5,
+    "outOfStockSkus": 0,
+    "urgentSkus": 2,
+    "lowStockSkus": 2,
+    "reorderCashNeeded": 516,
+    "cashCoverageRatio": 0.31
+  },
+  "health": {
+    "score": 56,
+    "status": "WATCH",
+    "weights": {
+      "margin": 25,
+      "refunds": 25,
+      "sla": 20,
+      "reputation": 15,
+      "inventory": 15
+    },
+    "subScores": {
+      "margin": 100,
+      "refunds": 4,
+      "sla": 67,
+      "reputation": 38,
+      "inventory": 70
+    }
+  },
+  "alerts": [
+    {
+      "severity": "critical",
+      "code": "REFUND_RATE_CRITICAL",
+      "message": "Refund rate (31.9% of revenue) exceeds critical threshold (20%).",
+      "action": "Audit damaged/return root causes and pause scaling on affected SKUs."
+    },
+    {
+      "severity": "critical",
+      "code": "OVERDUE_TICKETS",
+      "message": "1 overdue support ticket(s) — SLA compliance is 66.7%.",
+      "action": "Clear overdue tickets in Day 7 Customer Support Agent."
+    },
+    {
+      "severity": "warning",
+      "code": "REPUTATION_RISK_WARN",
+      "message": "Reputation watch: avg risk 52.5/100 with 1 high-risk case(s).",
+      "action": "Review recovery drafts in Day 8 Refund / Reputation Agent."
+    },
+    {
+      "severity": "warning",
+      "code": "PENDING_HUMAN_APPROVALS",
+      "message": "2 refund case(s) awaiting human approval.",
+      "action": "Approve or decline pending refunds manually before issuing payouts."
+    },
+    {
+      "severity": "warning",
+      "code": "LOW_STOCK_PRESSURE",
+      "message": "2 urgent/low-stock SKU(s) need replenishment.",
+      "action": "Review reorder plan in Day 5 Inventory Agent."
+    },
+    {
+      "severity": "warning",
+      "code": "CASH_COVERAGE_LOW",
+      "message": "Net revenue covers only 0.31x of reorder cash needed ($516.00).",
+      "action": "Stage purchase orders or verify working capital before committing POs."
+    }
+  ],
+  "trendVsPrevious": null,
+  "forScheduler": {
+    "healthScore": 56,
+    "status": "WATCH",
+    "criticalAlerts": 2,
+    "warningAlerts": 4,
+    "netRevenue": 159.08,
+    "refundRatePct": 31.9,
+    "slaCompliancePct": 66.7,
+    "pendingApprovals": 2,
+    "recommendedActions": [
+      "[CRITICAL] Audit damaged/return root causes and pause scaling on affected SKUs.",
+      "[CRITICAL] Clear overdue tickets in Day 7 Customer Support Agent.",
+      "[WARNING] Review recovery drafts in Day 8 Refund / Reputation Agent.",
+      "[WARNING] Approve or decline pending refunds manually before issuing payouts.",
+      "[WARNING] Review reorder plan in Day 5 Inventory Agent.",
+      "[WARNING] Stage purchase orders or verify working capital before committing POs."
+    ]
+  }
+}

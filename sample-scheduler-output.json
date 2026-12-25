@@ -1,0 +1,161 @@
+{
+  "module": "Scheduler / Daily Trigger v1.0.0",
+  "generatedAt": "2026-12-25T16:58:00.000Z",
+  "sponsor": "CREIGNIFICENT LLC",
+  "draftStatus": "DRAFT / DRY-RUN PLANNER — human approval required; never auto-executes",
+  "periodLabel": "2026-12-24 Daily",
+  "sourceLoaded": "Sample Day 9 KPI Output",
+  "gateDecision": {
+    "status": "HOLD_SCALING",
+    "scalingAllowed": false,
+    "reasons": [
+      "2 critical alert(s) require immediate triage.",
+      "Refund rate 31.9% exceeds 20% cap."
+    ]
+  },
+  "schedule": {
+    "cadence": "daily",
+    "runTime": "08:00",
+    "timezone": "America/Los_Angeles",
+    "mode": "approval-gated",
+    "cronExpression": "0 8 * * *",
+    "quietHoursViolation": false,
+    "nextRuns": [
+      "2026-12-26 08:00",
+      "2026-12-27 08:00",
+      "2026-12-28 08:00",
+      "2026-12-29 08:00",
+      "2026-12-30 08:00"
+    ]
+  },
+  "kpiSnapshot": {
+    "healthScore": 56,
+    "criticalAlerts": 2,
+    "warningAlerts": 4,
+    "pendingApprovals": 2,
+    "refundRatePct": 31.9,
+    "slaCompliancePct": 66.7,
+    "netRevenue": 159.08
+  },
+  "actionQueue": [
+    {
+      "priority": "P0",
+      "title": "Audit damaged/return root causes and pause scaling on affected SKUs.",
+      "source": "REFUND_RATE_CRITICAL",
+      "cleared": false
+    },
+    {
+      "priority": "P0",
+      "title": "Clear overdue tickets in Day 7 Customer Support Agent.",
+      "source": "OVERDUE_TICKETS",
+      "cleared": false
+    },
+    {
+      "priority": "P2",
+      "title": "Review recovery drafts in Day 8 Refund / Reputation Agent.",
+      "source": "REPUTATION_RISK_WARN",
+      "cleared": false
+    },
+    {
+      "priority": "P1",
+      "title": "Approve or decline pending refunds manually before issuing payouts.",
+      "source": "PENDING_HUMAN_APPROVALS",
+      "cleared": false
+    },
+    {
+      "priority": "P2",
+      "title": "Review reorder plan in Day 5 Inventory Agent.",
+      "source": "LOW_STOCK_PRESSURE",
+      "cleared": false
+    },
+    {
+      "priority": "P2",
+      "title": "Stage purchase orders or verify working capital before committing POs.",
+      "source": "CASH_COVERAGE_LOW",
+      "cleared": false
+    }
+  ],
+  "pipeline": [
+    {
+      "id": "day2",
+      "name": "Day 2 · Product Research Scan",
+      "tag": "Phase 1",
+      "cadence": "weekly",
+      "time": "08:00",
+      "gate": "auto-draft"
+    },
+    {
+      "id": "day3",
+      "name": "Day 3 · Product Content Refresh",
+      "tag": "Phase 1",
+      "cadence": "weekly",
+      "time": "08:15",
+      "gate": "human-review"
+    },
+    {
+      "id": "day4",
+      "name": "Day 4 · Pricing & Margin Check",
+      "tag": "Phase 1",
+      "cadence": "daily",
+      "time": "08:00",
+      "gate": "human-review"
+    },
+    {
+      "id": "day5",
+      "name": "Day 5 · Inventory & Reorder Audit",
+      "tag": "Phase 1",
+      "cadence": "daily",
+      "time": "08:15",
+      "gate": "human-approval"
+    },
+    {
+      "id": "day6",
+      "name": "Day 6 · Sales & Order Reconciliation",
+      "tag": "Phase 1",
+      "cadence": "daily",
+      "time": "08:30",
+      "gate": "auto-draft"
+    },
+    {
+      "id": "day7",
+      "name": "Day 7 · Customer Support SLA Sweep",
+      "tag": "Phase 1",
+      "cadence": "daily",
+      "time": "08:45",
+      "gate": "human-review"
+    },
+    {
+      "id": "day8",
+      "name": "Day 8 · Refund & Reputation Triage",
+      "tag": "Phase 1",
+      "cadence": "daily",
+      "time": "09:00",
+      "gate": "human-approval"
+    },
+    {
+      "id": "day9",
+      "name": "Day 9 · Analytics / KPI Rollup",
+      "tag": "Phase 1",
+      "cadence": "daily",
+      "time": "09:15",
+      "gate": "auto-draft"
+    },
+    {
+      "id": "day10",
+      "name": "Day 10 · Daily Trigger Sign-Off",
+      "tag": "Phase 1",
+      "cadence": "daily",
+      "time": "09:30",
+      "gate": "human-approval"
+    }
+  ],
+  "forPhase2": {
+    "gateStatus": "HOLD_SCALING",
+    "scalingAllowed": false,
+    "healthScore": 56,
+    "refundRatePct": 31.9,
+    "netRevenue": 159.08,
+    "pendingApprovals": 2,
+    "recommendedFocus": "Resolve Day 9 critical alerts & pending approvals before launching Phase 2 promotions."
+  }
+}

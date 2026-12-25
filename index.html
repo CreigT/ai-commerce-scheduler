@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scheduler / Daily Trigger — Day 10 · Autonomous AI Commerce</title>
+  <meta name="description" content="Client-side Scheduler &amp; Daily Trigger for Autonomous AI Commerce (CREIGNIFICENT AI OS). Converts Day 9 KPI outputs into gated daily run plans, cron schedules, and alert checklists. Sponsored by CREIGNIFICENT LLC.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Scheduler / Daily Trigger — Day 10 · Autonomous AI Commerce">
+  <meta property="og:description" content="Gated daily run planner, cron generator, alert routing, and Phase 2 handoff. 100% client-side, zero secrets. Sponsored by CREIGNIFICENT LLC.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/CreigT/ai-commerce-scheduler/main/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://github.com/CreigT/ai-commerce-scheduler">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Scheduler / Daily Trigger — Day 10 · Autonomous AI Commerce">
+  <meta name="twitter:description" content="Gated daily run planner, cron generator, and alert checklists. 100% client-side. Sponsored by CREIGNIFICENT LLC.">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/CreigT/ai-commerce-scheduler/main/og-card.png">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162033;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #22d3ee;
+      --primary: #6366f1;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #172554 100%);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: rgba(99, 102, 241, 0.25);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.5);
+    }
+    .badge.accent {
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--accent);
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+    .badge.draft {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--warn);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 3.6vw, 32px);
+      line-height: 1.2;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: var(--accent);
+    }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .col-12 { grid-column: span 12; }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-8 { grid-column: span 8; }
+    @media (max-width: 860px) {
+      .col-6, .col-4, .col-8 { grid-column: span 12; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      min-width: 0;
+    }
+    .gate-banner {
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .gate-PROCEED {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .gate-REVIEW_REQUIRED {
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+    .gate-HOLD_SCALING {
+      background: rgba(248, 113, 113, 0.13);
+      border-color: rgba(248, 113, 113, 0.55);
+    }
+    .gate-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .gate-PROCEED .gate-title { color: var(--ok); }
+    .gate-REVIEW_REQUIRED .gate-title { color: var(--warn); }
+    .gate-HOLD_SCALING .gate-title { color: var(--bad); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      min-width: 0;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .kpi-val.ok { color: var(--ok); }
+    .kpi-val.warn { color: var(--warn); }
+    .kpi-val.bad { color: var(--bad); }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    button, .file-label {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+    }
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    button.accent {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button.danger {
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: var(--bad);
+    }
+    button:hover, .file-label:hover { filter: brightness(1.1); }
+    input[type="file"] { display: none; }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 0;
+    }
+    input[type="text"], input[type="number"], input[type="time"], select, textarea {
+      width: 100%;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 108px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .cron-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      color: var(--accent);
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+    .item.done { opacity: 0.62; }
+    .item-body { flex: 1; min-width: 0; word-break: break-word; }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .pill-P0 { background: rgba(248, 113, 113, 0.2); color: var(--bad); }
+    .pill-P1 { background: rgba(99, 102, 241, 0.25); color: #c7d2fe; }
+    .pill-P2 { background: rgba(251, 191, 36, 0.2); color: var(--warn); }
+    .pill-P3 { background: rgba(34, 211, 238, 0.16); color: var(--accent); }
+    .pill-ok { background: rgba(52, 211, 153, 0.18); color: var(--ok); }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      background: #0b1220;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .progress-track {
+      height: 10px;
+      background: #0b1220;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+    .status-msg {
+      font-size: 13px;
+      color: var(--accent);
+      min-height: 20px;
+      margin-top: 6px;
+      word-break: break-word;
+    }
+    .status-msg.err { color: var(--bad); }
+    .warn-box {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--warn);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .hidden { display: none; }
+    .data-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .dc-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+    }
+    .dc-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badges">
+        <span class="badge">DAY 10 · PHASE 1 CORE COMPLETE</span>
+        <span class="badge accent">CREIGNIFICENT AI OS</span>
+        <span class="badge draft">DRAFT / DRY-RUN PLANNER — HUMAN APPROVAL REQUIRED</span>
+      </div>
+      <h1>Scheduler / Daily Trigger</h1>
+      <p class="sub">Convert Day 9 Analytics / KPI outputs into a gated daily execution plan, cron trigger schedule, prioritized alert checklist, and Phase 2 handoff JSON. Runs 100% locally in your browser with zero secrets and zero network calls.</p>
+    </header>
+
+    <div id="gateBanner" class="gate-banner gate-REVIEW_REQUIRED" role="status">
+      <div>
+        <div id="gateTitle" class="gate-title">GATE: REVIEW_REQUIRED</div>
+        <div id="gateReason" class="sub">Load Day 9 KPI output or adjust schedule parameters to evaluate daily trigger guardrails.</div>
+      </div>
+      <div id="gateMeta" class="badge accent">Scaling: Gated</div>
+    </div>
+
+    <section class="kpi-grid" aria-label="KPI Snapshot">
+      <div class="kpi"><div class="kpi-label">Store Health Score</div><div id="kpiHealth" class="kpi-val">--</div></div>
+      <div class="kpi"><div class="kpi-label">Critical Alerts</div><div id="kpiCritical" class="kpi-val">--</div></div>
+      <div class="kpi"><div class="kpi-label">Warning Alerts</div><div id="kpiWarning" class="kpi-val">--</div></div>
+      <div class="kpi"><div class="kpi-label">Pending Approvals</div><div id="kpiApprovals" class="kpi-val">--</div></div>
+      <div class="kpi"><div class="kpi-label">Refund Rate</div><div id="kpiRefund" class="kpi-val">--</div></div>
+      <div class="kpi"><div class="kpi-label">SLA Compliance</div><div id="kpiSla" class="kpi-val">--</div></div>
+    </section>
+
+    <div class="grid">
+      <section class="card col-6">
+        <h2>1. Ingest Day 9 Analytics / KPI Output</h2>
+        <div class="btn-row">
+          <button id="btnLoadSample" class="primary" type="button">Load Sample (Day 9 KPI)</button>
+          <label class="file-label" for="fileInput">Upload JSON (≤500 KB)</label>
+          <input id="fileInput" type="file" accept=".json,application/json">
+          <button id="btnParsePaste" class="accent" type="button">Parse Pasted JSON</button>
+          <button id="btnReset" class="danger" type="button">Reset</button>
+        </div>
+        <label class="field" for="pasteJson">
+          Paste Day 9 <code>analytics-kpi-output.json</code> (or bare <code>forScheduler</code> JSON)
+          <textarea id="pasteJson" placeholder='{"periodLabel":"2026-12-24 Daily","forScheduler":{"healthScore":56,"status":"WATCH","criticalAlerts":2,"warningAlerts":4,"pendingApprovals":2}}'></textarea>
+        </label>
+        <div id="ingestStatus" class="status-msg" aria-live="polite"></div>
+      </section>
+
+      <section class="card col-6">
+        <h2>2. Schedule &amp; Guardrail Controls</h2>
+        <div class="form-grid">
+          <label class="field">Run Label
+            <input id="inLabel" type="text" value="Daily Commerce Run" maxlength="120">
+          </label>
+          <label class="field">Cadence
+            <select id="inCadence">
+              <option value="daily">Daily (Every day)</option>
+              <option value="weekdays">Weekdays (Mon–Fri)</option>
+              <option value="weekly">Weekly (Monday)</option>
+            </select>
+          </label>
+          <label class="field">Trigger Time
+            <input id="inTime" type="time" value="08:00">
+          </label>
+          <label class="field">Timezone
+            <input id="inTz" type="text" value="America/Los_Angeles" maxlength="60">
+          </label>
+          <label class="field">Trigger Mode
+            <select id="inMode">
+              <option value="approval-gated">Approval-Gated (Recommended)</option>
+              <option value="dry-run">Dry-Run Brief Only</option>
+              <option value="scheduled-brief">Scheduled Checklist</option>
+            </select>
+          </label>
+          <label class="field">Health Score (0–100)
+            <input id="inHealth" type="number" min="0" max="100" step="1" value="56">
+          </label>
+          <label class="field">Critical Alerts
+            <input id="inCritical" type="number" min="0" max="999" step="1" value="2">
+          </label>
+          <label class="field">Warning Alerts
+            <input id="inWarning" type="number" min="0" max="999" step="1" value="4">
+          </label>
+          <label class="field">Pending Approvals
+            <input id="inApprovals" type="number" min="0" max="999" step="1" value="2">
+          </label>
+          <label class="field">Refund Rate (%)
+            <input id="inRefund" type="number" min="0" max="100" step="0.1" value="31.9">
+          </label>
+          <label class="field">SLA Compliance (%)
+            <input id="inSla" type="number" min="0" max="100" step="0.1" value="66.7">
+          </label>
+          <label class="field">Net Revenue ($)
+            <input id="inNetRev" type="number" min="0" max="10000000" step="0.01" value="159.08">
+          </label>
+        </div>
+        <div class="btn-row">
+          <button id="btnRecalc" class="primary" type="button">Evaluate Gate &amp; Schedule</button>
+        </div>
+        <div id="quietWarn" class="warn-box hidden"></div>
+        <div id="cronBox" class="cron-box">0 8 * * *</div>
+        <div id="nextRuns" class="sub"></div>
+      </section>
+    </div>
+
+    <div class="grid">
+      <section class="card col-6">
+        <h2>3. Prioritized Daily Action Queue</h2>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <div id="progressText" class="sub" style="margin-bottom:10px;">0 / 0 actions cleared</div>
+        <div id="actionList" class="list"></div>
+      </section>
+
+      <section class="card col-6">
+        <h2>4. Phase 1 Daily Pipeline &amp; Custom Jobs</h2>
+        <div class="table-wrap" style="margin-bottom:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>On</th>
+                <th>Module / Job</th>
+                <th>Cadence</th>
+                <th>Time</th>
+                <th>Gate</th>
+              </tr>
+            </thead>
+            <tbody id="pipelineBody"></tbody>
+          </table>
+        </div>
+        <h3>Add Custom Scheduled Job</h3>
+        <div class="form-grid">
+          <label class="field">Job Name
+            <input id="jobName" type="text" placeholder="e.g. Supplier Stock Ping" maxlength="80">
+          </label>
+          <label class="field">Module Tag
+            <input id="jobTag" type="text" placeholder="e.g. Phase 2 / Ops" maxlength="40">
+          </label>
+          <label class="field">Time
+            <input id="jobTime" type="time" value="09:45">
+          </label>
+          <label class="field">Gate
+            <select id="jobGate">
+              <option value="human-approval">Human Approval</option>
+              <option value="human-review">Human Review</option>
+              <option value="auto-draft">Auto-Draft</option>
+            </select>
+          </label>
+        </div>
+        <button id="btnAddJob" class="accent" type="button">Add Job to Pipeline</button>
+      </section>
+    </div>
+
+    <div class="grid">
+      <section class="card col-6">
+        <h2>5. Export &amp; Phase 2 Handoff</h2>
+        <p class="sub" style="margin-bottom:12px;">Export <code>scheduler-output.json</code> (with <code>forPhase2</code> handoff for Day 11 Offer &amp; Bundle Agent), formula-safe CSV, or Markdown daily runbook.</p>
+        <div class="btn-row">
+          <button id="btnExportJson" class="primary" type="button">Download scheduler-output.json</button>
+          <button id="btnExportCsv" class="accent" type="button">Download CSV</button>
+          <button id="btnExportMd" type="button">Download Runbook (.md)</button>
+          <button id="btnCopyMd" type="button">Copy Markdown Brief</button>
+        </div>
+        <div id="exportStatus" class="status-msg" aria-live="polite"></div>
+      </section>
+
+      <section class="card col-6">
+        <h2>6. Local Dry-Run History (≤20 runs)</h2>
+        <div class="btn-row">
+          <button id="btnSaveRun" class="primary" type="button">Log Dry-Run Snapshot</button>
+          <button id="btnClearHistory" class="danger" type="button">Clear History</button>
+        </div>
+        <div id="historyList" class="list"></div>
+      </section>
+    </div>
+
+    <section class="card col-12" aria-label="Data Card">
+      <h2>Data Card — Scheduler / Daily Trigger (Day 10)</h2>
+      <div class="data-card-grid">
+        <div class="dc-box">
+          <strong>Inputs</strong>
+          <ul>
+            <li>Day 9 <code>analytics-kpi-output.json</code> (<code>forScheduler</code>, <code>alerts[]</code>, <code>health</code>, <code>kpis</code>)</li>
+            <li>Manual schedule &amp; guardrail overrides (cadence, time, timezone, KPI inputs)</li>
+            <li>Custom operator jobs (local only; 500 KB upload cap)</li>
+          </ul>
+        </div>
+        <div class="dc-box">
+          <strong>Outputs</strong>
+          <ul>
+            <li><code>scheduler-output.json</code> with <code>forPhase2</code> handoff for Day 11 Offer &amp; Bundle Agent</li>
+            <li><code>scheduler-plan.csv</code> (spreadsheet formula-neutralized)</li>
+            <li><code>scheduler-runbook.md</code> daily operator checklist</li>
+          </ul>
+        </div>
+        <div class="dc-box">
+          <strong>Trust &amp; Storage</strong>
+          <ul>
+            <li>100% browser-side, zero network calls (<code>connect-src 'none'</code>), zero API keys</li>
+            <li>XSS-safe DOM creation (<code>textContent</code> only, no <code>innerHTML</code>)</li>
+            <li>Local history in <code>localStorage</code> (<code>aic-scheduler-agent-v1</code>, max 20 entries)</li>
+          </ul>
+        </div>
+        <div class="dc-box">
+          <strong>Human-in-the-Loop</strong>
+          <ul>
+            <li>Generates dry-run plans &amp; cron strings only — never triggers live webhooks or payouts</li>
+            <li>Auto-switches to <code>HOLD_SCALING</code> if health &lt; 50, critical alerts &ge; 1, or refund rate &ge; 20%</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div><strong>Sponsored by CREIGNIFICENT LLC</strong> · CREIGNIFICENT AI OS · Autonomous AI Commerce (Day 10)</div>
+      <div>MIT License · Static HTML-first · Zero secrets</div>
+    </footer>
+  </div>
+
+  <script>
+    "use strict";
+
+    // Single configuration object — adjust all thresholds, defaults, and pipeline jobs here.
+    const CONFIG = {
+      moduleName: "Scheduler / Daily Trigger",
+      version: "1.0.0",
+      sponsor: "CREIGNIFICENT LLC",
+      draftStatus: "DRAFT / DRY-RUN PLANNER — human approval required; never auto-executes",
+      timezone: "America/Los_Angeles",
+      defaultCadence: "daily",
+      defaultRunTime: "08:00",
+      defaultMode: "approval-gated",
+      maxInputBytes: 512000,
+      maxJobs: 60,
+      maxActions: 120,
+      maxHistoryEntries: 20,
+      storageKey: "aic-scheduler-agent-v1",
+      guardrails: {
+        healthPauseThreshold: 50,
+        healthWatchThreshold: 75,
+        maxCriticalAlertsBeforeHold: 1,
+        maxPendingApprovalsBeforeGate: 1,
+        refundRatePausePct: 20,
+        slaWarningPct: 85,
+        quietHoursStart: "21:00",
+        quietHoursEnd: "07:00"
+      },
+      defaultPipeline: [
+        { id: "day2", name: "Day 2 · Product Research Scan", tag: "Phase 1", cadence: "weekly", time: "08:00", gate: "auto-draft", enabled: true },
+        { id: "day3", name: "Day 3 · Product Content Refresh", tag: "Phase 1", cadence: "weekly", time: "08:15", gate: "human-review", enabled: true },
+        { id: "day4", name: "Day 4 · Pricing & Margin Check", tag: "Phase 1", cadence: "daily", time: "08:00", gate: "human-review", enabled: true },
+        { id: "day5", name: "Day 5 · Inventory & Reorder Audit", tag: "Phase 1", cadence: "daily", time: "08:15", gate: "human-approval", enabled: true },
+        { id: "day6", name: "Day 6 · Sales & Order Reconciliation", tag: "Phase 1", cadence: "daily", time: "08:30", gate: "auto-draft", enabled: true },
+        { id: "day7", name: "Day 7 · Customer Support SLA Sweep", tag: "Phase 1", cadence: "daily", time: "08:45", gate: "human-review", enabled: true },
+        { id: "day8", name: "Day 8 · Refund & Reputation Triage", tag: "Phase 1", cadence: "daily", time: "09:00", gate: "human-approval", enabled: true },
+        { id: "day9", name: "Day 9 · Analytics / KPI Rollup", tag: "Phase 1", cadence: "daily", time: "09:15", gate: "auto-draft", enabled: true },
+        { id: "day10", name: "Day 10 · Daily Trigger Sign-Off", tag: "Phase 1", cadence: "daily", time: "09:30", gate: "human-approval", enabled: true }
+      ],
+      sampleDay9Output: {
+        module: "Analytics / KPI Agent v1.0.0",
+        generatedAt: "2026-12-24T16:45:00.000Z",
+        sponsor: "CREIGNIFICENT LLC",
+        periodLabel: "2026-12-24 Daily",
+        health: { score: 56, status: "WATCH" },
+        kpis: {
+          netRevenue: 159.08,
+          refundRateRevenuePct: 31.9,
+          slaCompliancePct: 66.7,
+          pendingApprovals: 2
+        },
+        alerts: [
+          { severity: "critical", code: "REFUND_RATE_CRITICAL", message: "Refund rate (31.9% of revenue) exceeds critical threshold (20%).", action: "Audit damaged/return root causes and pause scaling on affected SKUs." },
+          { severity: "critical", code: "OVERDUE_TICKETS", message: "1 overdue support ticket(s) — SLA compliance is 66.7%.", action: "Clear overdue tickets in Day 7 Customer Support Agent." },
+          { severity: "warning", code: "REPUTATION_RISK_WARN", message: "Reputation watch: avg risk 52.5/100 with 1 high-risk case(s).", action: "Review recovery drafts in Day 8 Refund / Reputation Agent." },
+          { severity: "warning", code: "PENDING_HUMAN_APPROVALS", message: "2 refund case(s) awaiting human approval.", action: "Approve or decline pending refunds manually before issuing payouts." },
+          { severity: "warning", code: "LOW_STOCK_PRESSURE", message: "2 urgent/low-stock SKU(s) need replenishment.", action: "Review reorder plan in Day 5 Inventory Agent." },
+          { severity: "warning", code: "CASH_COVERAGE_LOW", message: "Net revenue covers only 0.31x of reorder cash needed ($516.00).", action: "Stage purchase orders or verify working capital before committing POs." }
+        ],
+        forScheduler: {
+          healthScore: 56,
+          status: "WATCH",
+          criticalAlerts: 2,
+          warningAlerts: 4,
+          netRevenue: 159.08,
+          refundRatePct: 31.9,
+          slaCompliancePct: 66.7,
+          pendingApprovals: 2,
+          recommendedActions: [
+            "[CRITICAL] Audit damaged/return root causes and pause scaling on affected SKUs.",
+            "[CRITICAL] Clear overdue tickets in Day 7 Customer Support Agent.",
+            "[WARNING] Review recovery drafts in Day 8 Refund / Reputation Agent.",
+            "[WARNING] Approve or decline pending refunds manually before issuing payouts.",
+            "[WARNING] Review reorder plan in Day 5 Inventory Agent.",
+            "[WARNING] Stage purchase orders or verify working capital before committing POs."
+          ]
+        }
+      }
+    };
+
+    const state = {
+      sourceLabel: "Manual defaults",
+      periodLabel: "Daily Commerce Run",
+      cadence: CONFIG.defaultCadence,
+      runTime: CONFIG.defaultRunTime,
+      timezone: CONFIG.timezone,
+      mode: CONFIG.defaultMode,
+      metrics: {
+        healthScore: 56,
+        criticalAlerts: 2,
+        warningAlerts: 4,
+        pendingApprovals: 2,
+        refundRatePct: 31.9,
+        slaCompliancePct: 66.7,
+        netRevenueCents: 15908
+      },
+      actions: [],
+      pipeline: CONFIG.defaultPipeline.map((j) => Object.assign({}, j)),
+      history: []
+    };
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function clampNum(val, min, max, fallback) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function toCents(dollars) {
+      const n = Number(dollars);
+      if (!Number.isFinite(n) || n < 0) return 0;
+      return Math.round(n * 100);
+    }
+
+    function formatMoneyFromCents(cents) {
+      const safe = Number.isFinite(cents) ? Math.round(cents) : 0;
+      return "$" + (safe / 100).toFixed(2);
+    }
+
+    function sanitizeCsvCell(val) {
+      const s = String(val == null ? "" : val);
+      const neutralized = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+      return '"' + neutralized.replace(/"/g, '""') + '"';
+    }
+
+    function parseTimeHHMM(str) {
+      const m = /^(\d{2}):(\d{2})$/.exec(String(str || ""));
+      if (!m) return { h: 8, min: 0 };
+      const h = clampNum(Number(m[1]), 0, 23, 8);
+      const min = clampNum(Number(m[2]), 0, 59, 0);
+      return { h: h, min: min };
+    }
+
+    function isQuietHour(timeStr) {
+      const t = parseTimeHHMM(timeStr);
+      const start = parseTimeHHMM(CONFIG.guardrails.quietHoursStart);
+      const end = parseTimeHHMM(CONFIG.guardrails.quietHoursEnd);
+      const curM = t.h * 60 + t.min;
+      const startM = start.h * 60 + start.min;
+      const endM = end.h * 60 + end.min;
+      if (startM > endM) {
+        return curM >= startM || curM < endM;
+      }
+      return curM >= startM && curM < endM;
+    }
+
+    function buildCron(cadence, timeStr) {
+      const t = parseTimeHHMM(timeStr);
+      if (cadence === "weekdays") return t.min + " " + t.h + " * * 1-5";
+      if (cadence === "weekly") return t.min + " " + t.h + " * * 1";
+      return t.min + " " + t.h + " * * *";
+    }
+
+    function computeNextRuns(cadence, timeStr, count) {
+      const t = parseTimeHHMM(timeStr);
+      const out = [];
+      const cursor = new Date();
+      cursor.setSeconds(0, 0);
+      cursor.setHours(t.h, t.min, 0, 0);
+      if (cursor.getTime() <= Date.now()) {
+        cursor.setDate(cursor.getDate() + 1);
+      }
+      let guard = 0;
+      while (out.length < count && guard < 60) {
+        guard++;
+        const day = cursor.getDay();
+        const matches =
+          cadence === "daily" ||
+          (cadence === "weekdays" && day >= 1 && day <= 5) ||
+          (cadence === "weekly" && day === 1);
+        if (matches) {
+          const yyyy = cursor.getFullYear();
+          const mm = String(cursor.getMonth() + 1).padStart(2, "0");
+          const dd = String(cursor.getDate()).padStart(2, "0");
+          const hh = String(cursor.getHours()).padStart(2, "0");
+          const mi = String(cursor.getMinutes()).padStart(2, "0");
+          out.push(yyyy + "-" + mm + "-" + dd + " " + hh + ":" + mi);
+        }
+        cursor.setDate(cursor.getDate() + 1);
+      }
+      return out;
+    }
+
+    function evaluateGate() {
+      const g = CONFIG.guardrails;
+      const m = state.metrics;
+      const reasons = [];
+      let status = "PROCEED";
+
+      if (m.healthScore < g.healthPauseThreshold) {
+        status = "HOLD_SCALING";
+        reasons.push("Health score " + m.healthScore + " < pause floor (" + g.healthPauseThreshold + ").");
+      }
+      if (m.criticalAlerts >= g.maxCriticalAlertsBeforeHold) {
+        status = "HOLD_SCALING";
+        reasons.push(m.criticalAlerts + " critical alert(s) require immediate triage.");
+      }
+      if (m.refundRatePct >= g.refundRatePausePct) {
+        status = "HOLD_SCALING";
+        reasons.push("Refund rate " + m.refundRatePct.toFixed(1) + "% exceeds " + g.refundRatePausePct + "% cap.");
+      }
+
+      if (status !== "HOLD_SCALING") {
+        if (m.healthScore < g.healthWatchThreshold) {
+          status = "REVIEW_REQUIRED";
+          reasons.push("Health score " + m.healthScore + " is in WATCH range (<" + g.healthWatchThreshold + ").");
+        }
+        if (m.pendingApprovals >= g.maxPendingApprovalsBeforeGate) {
+          status = "REVIEW_REQUIRED";
+          reasons.push(m.pendingApprovals + " human approval(s) pending.");
+        }
+        if (m.slaCompliancePct < g.slaWarningPct) {
+          status = "REVIEW_REQUIRED";
+          reasons.push("SLA compliance " + m.slaCompliancePct.toFixed(1) + "% below " + g.slaWarningPct + "% target.");
+        }
+        if (m.warningAlerts > 0) {
+          status = "REVIEW_REQUIRED";
+          reasons.push(m.warningAlerts + " warning alert(s) flagged by Day 9.");
+        }
+      }
+
+      if (reasons.length === 0) {
+        reasons.push("All Phase 1 guardrails green. Ready for scheduled operator run.");
+      }
+
+      return {
+        status: status,
+        scalingAllowed: status === "PROCEED",
+        reasons: reasons
+      };
+    }
+
+    function buildDefaultActionsFromMetrics() {
+      const list = [];
+      const m = state.metrics;
+      if (m.criticalAlerts > 0) {
+        list.push({
+          id: "act-crit",
+          priority: "P0",
+          title: "Triage " + m.criticalAlerts + " critical alert(s) before scaling",
+          source: "Guardrail",
+          done: false
+        });
+      }
+      if (m.pendingApprovals > 0) {
+        list.push({
+          id: "act-appr",
+          priority: "P1",
+          title: "Review " + m.pendingApprovals + " pending human approval(s) (Day 8 Refunds / Day 5 POs)",
+          source: "Approval Gate",
+          done: false
+        });
+      }
+      if (m.slaCompliancePct < CONFIG.guardrails.slaWarningPct) {
+        list.push({
+          id: "act-sla",
+          priority: "P2",
+          title: "Clear overdue tickets in Day 7 Support Agent (SLA " + m.slaCompliancePct.toFixed(1) + "%)",
+          source: "SLA Watch",
+          done: false
+        });
+      }
+      list.push({
+        id: "act-kpi",
+        priority: "P3",
+        title: "Export Day 10 scheduler-output.json for Phase 2 handoff",
+        source: "Daily Routine",
+        done: false
+      });
+      return list;
+    }
+
+    function ingestDay9Data(rawObj, label) {
+      if (!rawObj || typeof rawObj !== "object") {
+        throw new Error("Input must be a JSON object.");
+      }
+      const fs = rawObj.forScheduler && typeof rawObj.forScheduler === "object" ? rawObj.forScheduler : rawObj;
+      const kpis = rawObj.kpis && typeof rawObj.kpis === "object" ? rawObj.kpis : {};
+      const health = rawObj.health && typeof rawObj.health === "object" ? rawObj.health : {};
+
+      state.sourceLabel = String(label || "Pasted JSON").slice(0, 80);
+      if (typeof rawObj.periodLabel === "string" && rawObj.periodLabel.trim()) {
+        state.periodLabel = rawObj.periodLabel.trim().slice(0, 120);
+      }
+
+      state.metrics.healthScore = clampNum(
+        fs.healthScore != null ? fs.healthScore : health.score,
+        0, 100, state.metrics.healthScore
+      );
+      state.metrics.criticalAlerts = clampNum(fs.criticalAlerts, 0, 999, 0);
+      state.metrics.warningAlerts = clampNum(fs.warningAlerts, 0, 999, 0);
+      state.metrics.pendingApprovals = clampNum(
+        fs.pendingApprovals != null ? fs.pendingApprovals : kpis.pendingApprovals,
+        0, 999, 0
+      );
+      state.metrics.refundRatePct = clampNum(
+        fs.refundRatePct != null ? fs.refundRatePct : kpis.refundRateRevenuePct,
+        0, 100, 0
+      );
+      state.metrics.slaCompliancePct = clampNum(
+        fs.slaCompliancePct != null ? fs.slaCompliancePct : kpis.slaCompliancePct,
+        0, 100, 100
+      );
+      const netRev = fs.netRevenue != null ? fs.netRevenue : kpis.netRevenue;
+      state.metrics.netRevenueCents = toCents(netRev != null ? netRev : 0);
+
+      const nextActions = [];
+      if (Array.isArray(rawObj.alerts) && rawObj.alerts.length > 0) {
+        rawObj.alerts.slice(0, CONFIG.maxActions).forEach((al, idx) => {
+          const sev = String(al.severity || "info").toLowerCase();
+          const prio = sev === "critical" ? "P0" : (String(al.code || "").includes("APPROVAL") ? "P1" : (sev === "warning" ? "P2" : "P3"));
+          nextActions.push({
+            id: "al-" + idx,
+            priority: prio,
+            title: String(al.action || al.message || "Review alert").slice(0, 220),
+            source: String(al.code || "Day 9 Alert").slice(0, 40),
+            done: false
+          });
+        });
+      } else if (Array.isArray(fs.recommendedActions) && fs.recommendedActions.length > 0) {
+        fs.recommendedActions.slice(0, CONFIG.maxActions).forEach((txt, idx) => {
+          const s = String(txt || "").trim();
+          const prio = s.startsWith("[CRITICAL]") ? "P0" : (s.includes("Approve") ? "P1" : (s.startsWith("[WARNING]") ? "P2" : "P3"));
+          nextActions.push({
+            id: "rec-" + idx,
+            priority: prio,
+            title: s.slice(0, 220),
+            source: "forScheduler",
+            done: false
+          });
+        });
+      }
+
+      state.actions = nextActions.length > 0 ? nextActions : buildDefaultActionsFromMetrics();
+      syncInputsFromState();
+      render();
+    }
+
+    function syncInputsFromState() {
+      $("inLabel").value = state.periodLabel;
+      $("inCadence").value = state.cadence;
+      $("inTime").value = state.runTime;
+      $("inTz").value = state.timezone;
+      $("inMode").value = state.mode;
+      $("inHealth").value = String(state.metrics.healthScore);
+      $("inCritical").value = String(state.metrics.criticalAlerts);
+      $("inWarning").value = String(state.metrics.warningAlerts);
+      $("inApprovals").value = String(state.metrics.pendingApprovals);
+      $("inRefund").value = String(state.metrics.refundRatePct);
+      $("inSla").value = String(state.metrics.slaCompliancePct);
+      $("inNetRev").value = (state.metrics.netRevenueCents / 100).toFixed(2);
+    }
+
+    function readInputsIntoState() {
+      state.periodLabel = ($("inLabel").value || "Daily Commerce Run").trim().slice(0, 120);
+      state.cadence = $("inCadence").value || "daily";
+      state.runTime = $("inTime").value || "08:00";
+      state.timezone = ($("inTz").value || CONFIG.timezone).trim().slice(0, 60);
+      state.mode = $("inMode").value || "approval-gated";
+      state.metrics.healthScore = clampNum($("inHealth").value, 0, 100, 56);
+      state.metrics.criticalAlerts = clampNum($("inCritical").value, 0, 999, 0);
+      state.metrics.warningAlerts = clampNum($("inWarning").value, 0, 999, 0);
+      state.metrics.pendingApprovals = clampNum($("inApprovals").value, 0, 999, 0);
+      state.metrics.refundRatePct = clampNum($("inRefund").value, 0, 100, 0);
+      state.metrics.slaCompliancePct = clampNum($("inSla").value, 0, 100, 100);
+      state.metrics.netRevenueCents = toCents($("inNetRev").value);
+    }
+
+    function clearNode(el) {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    function render() {
+      const gate = evaluateGate();
+      const banner = $("gateBanner");
+      banner.className = "gate-banner gate-" + gate.status;
+      $("gateTitle").textContent = "GATE: " + gate.status;
+      $("gateReason").textContent = gate.reasons.join(" ");
+      $("gateMeta").textContent = gate.scalingAllowed ? "Scaling: Allowed (Human Sign-Off)" : "Scaling: Paused / Gated";
+
+      const m = state.metrics;
+      const setKpi = (id, text, cls) => {
+        const el = $(id);
+        el.textContent = text;
+        el.className = "kpi-val" + (cls ? " " + cls : "");
+      };
+      setKpi("kpiHealth", m.healthScore + " / 100", m.healthScore >= 75 ? "ok" : (m.healthScore >= 50 ? "warn" : "bad"));
+      setKpi("kpiCritical", String(m.criticalAlerts), m.criticalAlerts > 0 ? "bad" : "ok");
+      setKpi("kpiWarning", String(m.warningAlerts), m.warningAlerts > 0 ? "warn" : "ok");
+      setKpi("kpiApprovals", String(m.pendingApprovals), m.pendingApprovals > 0 ? "warn" : "ok");
+      setKpi("kpiRefund", m.refundRatePct.toFixed(1) + "%", m.refundRatePct >= CONFIG.guardrails.refundRatePausePct ? "bad" : "ok");
+      setKpi("kpiSla", m.slaCompliancePct.toFixed(1) + "%", m.slaCompliancePct < CONFIG.guardrails.slaWarningPct ? "warn" : "ok");
+
+      const cron = buildCron(state.cadence, state.runTime);
+      $("cronBox").textContent = cron + "  (" + state.timezone + " · " + state.mode + ")";
+
+      const runs = computeNextRuns(state.cadence, state.runTime, 5);
+      $("nextRuns").textContent = "Next 5 trigger windows: " + runs.join("  |  ");
+
+      const qw = $("quietWarn");
+      if (isQuietHour(state.runTime)) {
+        qw.classList.remove("hidden");
+        qw.textContent = "Quiet-hours warning: " + state.runTime + " falls inside configured quiet hours (" + CONFIG.guardrails.quietHoursStart + "–" + CONFIG.guardrails.quietHoursEnd + ").";
+      } else {
+        qw.classList.add("hidden");
+        qw.textContent = "";
+      }
+
+      renderActions();
+      renderPipeline();
+      renderHistory();
+    }
+
+    function renderActions() {
+      const wrap = $("actionList");
+      clearNode(wrap);
+      const total = state.actions.length;
+      const doneCount = state.actions.filter((a) => a.done).length;
+      const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+      $("progressFill").style.width = pct + "%";
+      $("progressText").textContent = doneCount + " / " + total + " actions cleared (" + pct + "%) · Source: " + state.sourceLabel;
+
+      if (total === 0) {
+        const empty = document.createElement("div");
+        empty.className = "sub";
+        empty.textContent = "No actions queued.";
+        wrap.appendChild(empty);
+        return;
+      }
+
+      state.actions.forEach((act, idx) => {
+        const row = document.createElement("div");
+        row.className = "item" + (act.done ? " done" : "");
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = Boolean(act.done);
+        cb.setAttribute("aria-label", "Mark action complete: " + act.title);
+        cb.addEventListener("change", () => {
+          state.actions[idx].done = cb.checked;
+          renderActions();
+        });
+
+        const body = document.createElement("div");
+        body.className = "item-body";
+
+        const pill = document.createElement("span");
+        pill.className = "pill pill-" + act.priority;
+        pill.textContent = act.priority;
+
+        const txt = document.createElement("span");
+        txt.textContent = act.title;
+
+        const meta = document.createElement("div");
+        meta.className = "sub";
+        meta.textContent = "Origin: " + act.source;
+
+        body.appendChild(pill);
+        body.appendChild(txt);
+        body.appendChild(meta);
+
+        row.appendChild(cb);
+        row.appendChild(body);
+        wrap.appendChild(row);
+      });
+    }
+
+    function renderPipeline() {
+      const tbody = $("pipelineBody");
+      clearNode(tbody);
+      state.pipeline.forEach((job, idx) => {
+        const tr = document.createElement("tr");
+
+        const tdOn = document.createElement("td");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = Boolean(job.enabled);
+        cb.setAttribute("aria-label", "Enable job " + job.name);
+        cb.addEventListener("change", () => {
+          state.pipeline[idx].enabled = cb.checked;
+        });
+        tdOn.appendChild(cb);
+
+        const tdName = document.createElement("td");
+        const strong = document.createElement("strong");
+        strong.textContent = job.name;
+        const tag = document.createElement("div");
+        tag.className = "sub";
+        tag.textContent = job.tag;
+        tdName.appendChild(strong);
+        tdName.appendChild(tag);
+
+        const tdCad = document.createElement("td");
+        tdCad.textContent = job.cadence;
+
+        const tdTime = document.createElement("td");
+        tdTime.textContent = job.time;
+
+        const tdGate = document.createElement("td");
+        const pill = document.createElement("span");
+        pill.className = "pill " + (job.gate === "human-approval" ? "pill-P1" : (job.gate === "human-review" ? "pill-P2" : "pill-ok"));
+        pill.textContent = job.gate;
+        tdGate.appendChild(pill);
+
+        tr.appendChild(tdOn);
+        tr.appendChild(tdName);
+        tr.appendChild(tdCad);
+        tr.appendChild(tdTime);
+        tr.appendChild(tdGate);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(CONFIG.storageKey);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.slice(0, CONFIG.maxHistoryEntries) : [];
+      } catch (_e) {
+        return [];
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(state.history.slice(0, CONFIG.maxHistoryEntries)));
+      } catch (_e) {
+        // Ignore storage quota failures gracefully
+      }
+    }
+
+    function renderHistory() {
+      const wrap = $("historyList");
+      clearNode(wrap);
+      if (state.history.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "sub";
+        empty.textContent = "No dry-run snapshots logged yet.";
+        wrap.appendChild(empty);
+        return;
+      }
+      state.history.forEach((entry) => {
+        const row = document.createElement("div");
+        row.className = "item";
+        const body = document.createElement("div");
+        body.className = "item-body";
+
+        const pill = document.createElement("span");
+        pill.className = "pill " + (entry.gateStatus === "PROCEED" ? "pill-ok" : (entry.gateStatus === "HOLD_SCALING" ? "pill-P0" : "pill-P2"));
+        pill.textContent = entry.gateStatus;
+
+        const title = document.createElement("strong");
+        title.textContent = entry.periodLabel;
+
+        const sub = document.createElement("div");
+        sub.className = "sub";
+        sub.textContent = entry.timestamp + " · Cron: " + entry.cron + " · Health " + entry.healthScore + "/100 · Cleared " + entry.actionsCleared + "/" + entry.actionsTotal;
+
+        body.appendChild(pill);
+        body.appendChild(title);
+        body.appendChild(sub);
+        row.appendChild(body);
+        wrap.appendChild(row);
+      });
+    }
+
+    function buildExportPayload() {
+      const gate = evaluateGate();
+      const cron = buildCron(state.cadence, state.runTime);
+      const nextRuns = computeNextRuns(state.cadence, state.runTime, 5);
+      const enabledJobs = state.pipeline.filter((j) => j.enabled);
+
+      return {
+        module: CONFIG.moduleName + " v" + CONFIG.version,
+        generatedAt: new Date().toISOString(),
+        sponsor: CONFIG.sponsor,
+        draftStatus: CONFIG.draftStatus,
+        periodLabel: state.periodLabel,
+        sourceLoaded: state.sourceLabel,
+        gateDecision: gate,
+        schedule: {
+          cadence: state.cadence,
+          runTime: state.runTime,
+          timezone: state.timezone,
+          mode: state.mode,
+          cronExpression: cron,
+          quietHoursViolation: isQuietHour(state.runTime),
+          nextRuns: nextRuns
+        },
+        kpiSnapshot: {
+          healthScore: state.metrics.healthScore,
+          criticalAlerts: state.metrics.criticalAlerts,
+          warningAlerts: state.metrics.warningAlerts,
+          pendingApprovals: state.metrics.pendingApprovals,
+          refundRatePct: state.metrics.refundRatePct,
+          slaCompliancePct: state.metrics.slaCompliancePct,
+          netRevenue: Number((state.metrics.netRevenueCents / 100).toFixed(2))
+        },
+        actionQueue: state.actions.map((a) => ({
+          priority: a.priority,
+          title: a.title,
+          source: a.source,
+          cleared: Boolean(a.done)
+        })),
+        pipeline: enabledJobs.map((j) => ({
+          id: j.id,
+          name: j.name,
+          tag: j.tag,
+          cadence: j.cadence,
+          time: j.time,
+          gate: j.gate
+        })),
+        forPhase2: {
+          gateStatus: gate.status,
+          scalingAllowed: gate.scalingAllowed,
+          healthScore: state.metrics.healthScore,
+          refundRatePct: state.metrics.refundRatePct,
+          netRevenue: Number((state.metrics.netRevenueCents / 100).toFixed(2)),
+          pendingApprovals: state.metrics.pendingApprovals,
+          recommendedFocus: gate.scalingAllowed
+            ? "Launch Day 11 Offer & Bundle campaigns within margin guardrails."
+            : "Resolve Day 9 critical alerts & pending approvals before launching Phase 2 promotions."
+        }
+      };
+    }
+
+    function buildCsv(payload) {
+      const headers = ["Type", "Priority_Or_Cadence", "Name_Or_Action", "Time_Or_Source", "Status_Or_Gate"];
+      const rows = [headers.map(sanitizeCsvCell).join(",")];
+      payload.actionQueue.forEach((a) => {
+        rows.push([
+          "ACTION",
+          a.priority,
+          a.title,
+          a.source,
+          a.cleared ? "CLEARED" : "OPEN"
+        ].map(sanitizeCsvCell).join(","));
+      });
+      payload.pipeline.forEach((j) => {
+        rows.push([
+          "PIPELINE_JOB",
+          j.cadence,
+          j.name,
+          j.time,
+          j.gate
+        ].map(sanitizeCsvCell).join(","));
+      });
+      return rows.join("\r\n");
+    }
+
+    function buildMarkdown(payload) {
+      const lines = [
+        "# Daily Trigger Runbook — " + payload.periodLabel,
+        "**Sponsored by " + CONFIG.sponsor + "** · " + payload.module,
+        "",
+        "- **Gate Decision:** " + payload.gateDecision.status + " (Scaling allowed: " + (payload.gateDecision.scalingAllowed ? "YES" : "NO") + ")",
+        "- **Cron:** " + payload.schedule.cronExpression + " (" + payload.schedule.timezone + " · " + payload.schedule.mode + ")",
+        "- **Health Score:** " + payload.kpiSnapshot.healthScore + "/100 | **Net Revenue:** " + formatMoneyFromCents(state.metrics.netRevenueCents) + " | **Refund Rate:** " + payload.kpiSnapshot.refundRatePct + "% | **SLA:** " + payload.kpiSnapshot.slaCompliancePct + "%",
+        "- **Gate Reasons:** " + payload.gateDecision.reasons.join(" "),
+        "",
+        "## Prioritized Action Queue"
+      ];
+      payload.actionQueue.forEach((a) => {
+        lines.push("- [" + (a.cleared ? "x" : " ") + "] **[" + a.priority + "]** " + a.title + " _(" + a.source + ")_");
+      });
+      lines.push("", "## Active Daily Pipeline (" + payload.pipeline.length + " jobs)");
+      payload.pipeline.forEach((j) => {
+        lines.push("- " + j.time + " (" + j.cadence + ") — **" + j.name + "** · Gate: " + j.gate);
+      });
+      lines.push("", "## Phase 2 Handoff (forPhase2)", "- " + payload.forPhase2.recommendedFocus);
+      return lines.join("\n");
+    }
+
+    function downloadText(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function setStatus(id, msg, isErr) {
+      const el = $(id);
+      el.textContent = msg;
+      el.className = "status-msg" + (isErr ? " err" : "");
+    }
+
+    // Event wiring
+    $("btnLoadSample").addEventListener("click", () => {
+      ingestDay9Data(CONFIG.sampleDay9Output, "Sample Day 9 KPI Output");
+      $("pasteJson").value = JSON.stringify(CONFIG.sampleDay9Output, null, 2);
+      setStatus("ingestStatus", "Loaded sample Day 9 KPI output (6 alerts queued).", false);
+    });
+
+    $("btnParsePaste").addEventListener("click", () => {
+      const raw = $("pasteJson").value.trim();
+      if (!raw) {
+        setStatus("ingestStatus", "Paste JSON first or click Load Sample.", true);
+        return;
+      }
+      if (new Blob([raw]).size > CONFIG.maxInputBytes) {
+        setStatus("ingestStatus", "Input exceeds 500 KB cap.", true);
+        return;
+      }
+      try {
+        const obj = JSON.parse(raw);
+        ingestDay9Data(obj, "Pasted Day 9 JSON");
+        setStatus("ingestStatus", "Parsed Day 9 JSON successfully.", false);
+      } catch (err) {
+        setStatus("ingestStatus", "Invalid JSON: " + err.message, true);
+      }
+    });
+
+    $("fileInput").addEventListener("change", (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      if (file.size > CONFIG.maxInputBytes) {
+        setStatus("ingestStatus", "File exceeds 500 KB cap (" + file.size + " bytes).", true);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || "");
+          const obj = JSON.parse(text);
+          $("pasteJson").value = text;
+          ingestDay9Data(obj, file.name);
+          setStatus("ingestStatus", "Loaded " + file.name + " successfully.", false);
+        } catch (err) {
+          setStatus("ingestStatus", "Invalid JSON file: " + err.message, true);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    $("btnReset").addEventListener("click", () => {
+      $("pasteJson").value = "";
+      state.sourceLabel = "Manual defaults";
+      state.periodLabel = "Daily Commerce Run";
+      state.cadence = CONFIG.defaultCadence;
+      state.runTime = CONFIG.defaultRunTime;
+      state.timezone = CONFIG.timezone;
+      state.mode = CONFIG.defaultMode;
+      state.metrics = {
+        healthScore: 85,
+        criticalAlerts: 0,
+        warningAlerts: 0,
+        pendingApprovals: 0,
+        refundRatePct: 3.5,
+        slaCompliancePct: 96.0,
+        netRevenueCents: 125000
+      };
+      state.pipeline = CONFIG.defaultPipeline.map((j) => Object.assign({}, j));
+      state.actions = buildDefaultActionsFromMetrics();
+      syncInputsFromState();
+      render();
+      setStatus("ingestStatus", "Reset to clean healthy baseline.", false);
+    });
+
+    $("btnRecalc").addEventListener("click", () => {
+      readInputsIntoState();
+      if (state.sourceLabel === "Manual defaults") {
+        state.actions = buildDefaultActionsFromMetrics();
+      }
+      render();
+      setStatus("ingestStatus", "Gate and schedule recalculated.", false);
+    });
+
+    $("btnAddJob").addEventListener("click", () => {
+      const name = ($("jobName").value || "").trim().slice(0, 80);
+      const tag = ($("jobTag").value || "Custom").trim().slice(0, 40);
+      const time = $("jobTime").value || "09:45";
+      const gate = $("jobGate").value || "human-approval";
+      if (!name) {
+        setStatus("exportStatus", "Enter a job name before adding.", true);
+        return;
+      }
+      if (state.pipeline.length >= CONFIG.maxJobs) {
+        setStatus("exportStatus", "Job cap reached (" + CONFIG.maxJobs + ").", true);
+        return;
+      }
+      state.pipeline.push({
+        id: "custom-" + (state.pipeline.length + 1),
+        name: name,
+        tag: tag,
+        cadence: state.cadence,
+        time: time,
+        gate: gate,
+        enabled: true
+      });
+      $("jobName").value = "";
+      renderPipeline();
+      setStatus("exportStatus", "Added job: " + name, false);
+    });
+
+    $("btnExportJson").addEventListener("click", () => {
+      const payload = buildExportPayload();
+      downloadText("scheduler-output.json", JSON.stringify(payload, null, 2), "application/json");
+      setStatus("exportStatus", "Downloaded scheduler-output.json (Phase 2 handoff ready).", false);
+    });
+
+    $("btnExportCsv").addEventListener("click", () => {
+      const payload = buildExportPayload();
+      downloadText("scheduler-plan.csv", buildCsv(payload), "text/csv;charset=utf-8");
+      setStatus("exportStatus", "Downloaded formula-safe scheduler-plan.csv.", false);
+    });
+
+    $("btnExportMd").addEventListener("click", () => {
+      const payload = buildExportPayload();
+      downloadText("scheduler-runbook.md", buildMarkdown(payload), "text/markdown;charset=utf-8");
+      setStatus("exportStatus", "Downloaded scheduler-runbook.md.", false);
+    });
+
+    $("btnCopyMd").addEventListener("click", () => {
+      const md = buildMarkdown(buildExportPayload());
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(md).then(
+          () => setStatus("exportStatus", "Copied Markdown runbook to clipboard.", false),
+          () => setStatus("exportStatus", "Clipboard blocked; use Download Runbook (.md).", true)
+        );
+      } else {
+        setStatus("exportStatus", "Clipboard API unavailable; use Download Runbook (.md).", true);
+      }
+    });
+
+    $("btnSaveRun").addEventListener("click", () => {
+      readInputsIntoState();
+      const gate = evaluateGate();
+      const entry = {
+        timestamp: new Date().toISOString().slice(0, 19).replace("T", " ") + "Z",
+        periodLabel: state.periodLabel,
+        gateStatus: gate.status,
+        cron: buildCron(state.cadence, state.runTime),
+        healthScore: state.metrics.healthScore,
+        actionsCleared: state.actions.filter((a) => a.done).length,
+        actionsTotal: state.actions.length
+      };
+      state.history.unshift(entry);
+      if (state.history.length > CONFIG.maxHistoryEntries) {
+        state.history = state.history.slice(0, CONFIG.maxHistoryEntries);
+      }
+      saveHistory();
+      renderHistory();
+      setStatus("exportStatus", "Logged dry-run snapshot (" + gate.status + ").", false);
+    });
+
+    $("btnClearHistory").addEventListener("click", () => {
+      state.history = [];
+      saveHistory();
+      renderHistory();
+      setStatus("exportStatus", "Cleared local dry-run history.", false);
+    });
+
+    // Boot with sample Day 9 data so the operator sees a working console immediately.
+    state.history = loadHistory();
+    ingestDay9Data(CONFIG.sampleDay9Output, "Sample Day 9 KPI Output");
+  </script>
+</body>
+</html>
